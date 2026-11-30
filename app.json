@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "TenantCare",
-    "slug": "TenantCare",
+    "name": "HomeLog",
+    "slug": "HomeLog",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "tenantcare",
+    "scheme": "HomeLog",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon"
