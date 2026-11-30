@@ -1,360 +1,255 @@
 # HomeLog / TenantCare — Project Blueprint
 
-## 1. Project Identity
+## Project at a glance
 
-| Field | Detail |
-|---|---|
-| Dev Name | HomeLog |
-| Brand Name | TenantCare |
-| Type | Cross-platform mobile MVP |
-| Primary Platform | Android (iOS + Web secondary) |
-| Timeline | 8-week build |
-| Purpose | Shared digital property passport linking tenants ↔ landlords |
+| Item | Plan |
+| --- | --- |
+| Development name | HomeLog |
+| Brand name | TenantCare |
+| Product | Cross-platform mobile MVP with a web companion |
+| Primary platform | Android; iOS and web are secondary |
+| Target timeline | 8 weeks |
+| Purpose | Shared digital property passport connecting tenants and landlords |
 
----
+## Product goals
 
-## 2. Tech Stack
-
-| Layer | Technology |
-|---|---|
-| Framework | Expo SDK (React Native + TypeScript) |
-| Routing | Expo Router (file-based) |
-| Backend | Supabase (Postgres + Auth + Storage + Realtime) |
-| Local DB | expo-sqlite (offline queue) |
-| Network Detection | @react-native-community/netinfo |
-| Image Storage | Supabase Storage bucket (`issue-photos`) |
-| Localization | i18n (en / fr / ar) |
-| Deployment | EAS Build (.apk) + Vercel showcase page |
+- Give tenants and landlords a shared place for property details, maintenance issues, inspections, and rent/utility records.
+- Support one account with tenant and landlord views, switchable without signing out.
+- Keep issue reporting usable offline and synchronize it when connectivity returns.
+- Support English, French, and Arabic, including RTL layout for Arabic.
+- Provide a recruiter-friendly demo and a public project showcase.
 
 ---
 
-## 3. App Architecture
+## 1. Architecture and technology
 
-### Route Groups (Expo Router)
+### MVP foundation
+
+| Layer | Technology / approach |
+| --- | --- |
+| Mobile app | Expo SDK, React Native, TypeScript |
+| Navigation | Expo Router, file-based routing |
+| Backend | Supabase: Postgres, Auth, Storage, Realtime |
+| Offline database | `expo-sqlite` outbox |
+| Connectivity | `@react-native-community/netinfo` |
+| Image storage | Supabase Storage; `issue-photos` bucket |
+| Localization | i18n dictionaries for English, French, and Arabic |
+| Android release | EAS Build, internal preview APK |
+| Showcase | Vercel-hosted landing page |
+
+### Initial mobile project structure
 
 ```
 src/app/
 ├── (auth)/
 │   ├── login.tsx
 │   └── register.tsx
-├── (tabs)/
-│   ├── dashboard/
-│   │   └── index.tsx        # Role-switching home view
-│   ├── issues/
-│   │   ├── index.tsx        # Issue list
-│   │   └── [id].tsx         # Issue detail + status
-│   ├── ledger/
-│   │   └── index.tsx        # Rent & utility log
-│   └── settings/
-│       └── index.tsx        # Profile, language, demo mode
-└── index.tsx                # Entry/splash + session redirect
-```
+├── (landlord)/
+│   ├── index.tsx             # Landlord dashboard
+│   ├── properties.tsx        # Property list + add
+│   ├── logs.tsx              # Maintenance logs
+│   └── profile.tsx           # Landlord profile
+├── (tenant)/
+│   ├── index.tsx             # Tenant home
+│   ├── logs.tsx              # Tenant maintenance logs
+│   └── profile.tsx           # Tenant profile
+└── index.tsx                 # Session check and redirect
 
-### Supporting Lib Structure
-
-```
 src/
 ├── lib/
-│   ├── supabase.ts          # Supabase client init
-│   ├── db.ts                # SQLite init + outbox helpers
-│   └── sync.ts              # Offline sync worker
+│   ├── supabase.ts           # Supabase client
+│   ├── db.ts                 # SQLite and outbox helpers
+│   └── sync.ts               # Offline sync worker
 ├── hooks/
-│   ├── useSession.ts        # Auth session state
-│   ├── useRole.ts           # Active role (tenant/landlord)
-│   └── useNetInfo.ts        # Connectivity watcher
+│   ├── useSession.ts
+│   ├── useRole.ts
+│   └── useNetInfo.ts
 ├── i18n/
 │   ├── en.json
 │   ├── fr.json
 │   └── ar.json
-└── components/
-    ├── RoleToggle.tsx
-    ├── IssueCard.tsx
-    ├── LedgerRow.tsx
-    └── OfflineBanner.tsx
+├── components/
+│   ├── Button.tsx
+│   ├── Input.tsx
+│   ├── Card.tsx
+│   └── StatusBadge.tsx
+├── context/
+│   └── AuthContext.tsx
+└── types/
+    └── index.ts
 ```
 
-### Role Architecture
+### Role model
 
-- Single account, two views: **Tenant** and **Landlord**
-- Role stored in `profiles.active_role`, switchable at runtime
-- UI adapts based on active role — no separate accounts needed
-- Ideal for dual-role property owners and recruiter demos
+- One account can use both **Tenant** and **Landlord** views.
+- Role stored in `profiles.role`; chosen at registration.
+- Root `index.tsx` redirects to `/(landlord)` or `/(tenant)` based on role.
 
 ---
 
-## 4. Database Schema (Supabase PostgreSQL)
+## 2. Database schema
 
-### Table Overview
+### Tables
 
-| Table | Purpose |
-|---|---|
-| `profiles` | User identity + active role + language preference |
-| `properties` | Landlord-owned units with address/metadata |
-| `tenancies` | Tenant ↔ Property pairing with lease dates + rent |
-| `issues` | Maintenance tickets with photos, category, status |
-| `ledger_entries` | Rent/utility entries with due dates + payment status |
+| Table | Key fields |
+| --- | --- |
+| `profiles` | `id` (UUID linked to `auth.users`), `full_name`, `phone`, `role` (`landlord` or `tenant`), `created_at` |
+| `properties` | `id`, `landlord_id`, `name` (e.g. "Apt 2A"), `address`, `monthly_rent`, `status` (`vacant` or `occupied`), `created_at` |
+| `leases` | `id`, `property_id`, nullable `tenant_id`, `tenant_name`, `tenant_phone`, unique six-character `invite_code`, `start_date`, `active` |
+| `rent_payments` | `id`, `lease_id`, `property_id`, `month_label` (e.g. `2026-12`), `amount`, `status` (`paid`, `pending`, `overdue`), `payment_method` (cash, transfer, mobile money), `note`, `paid_at` |
+| `maintenance_logs` | `id`, `property_id`, `lease_id`, `created_by`, `title`, `category` (`plumbing`, `electrical`, `appliance`, `general`), `description`, `status` (`open`, `in_progress`, `resolved`), `created_at` |
 
-### Entity Relationships
+The nullable `tenant_id` allows a landlord to add tenant details before the tenant signs up.
+
+### Relationships
 
 ```
-profiles (landlord) ──< properties ──< tenancies >── profiles (tenant)
-                                  |
-                                  ├──< issues
-                                  └──< tenancies ──< ledger_entries
+profiles (landlord) ──< properties ──< leases >── profiles (tenant)
+                                  ├──< rent_payments
+                                  └──< maintenance_logs
 ```
 
-### SQL Definitions
+### Starter SQL
 
 ```sql
--- 1. User Profiles & Role Preferences
+-- 1. Profiles
 create table public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   full_name text not null,
   phone text,
-  active_role text not null default 'tenant' check (active_role in ('tenant', 'landlord')),
-  preferred_language text not null default 'en' check (preferred_language in ('en', 'fr', 'ar')),
+  role text not null default 'tenant' check (role in ('tenant', 'landlord')),
   created_at timestamptz not null default now()
 );
 
--- 2. Properties & Units
+-- 2. Properties
 create table public.properties (
   id uuid primary key default gen_random_uuid(),
   landlord_id uuid not null references public.profiles(id) on delete cascade,
-  title text not null,
+  name text not null,
   address text not null,
-  unit_number text,
+  monthly_rent numeric(10, 2),
+  status text not null default 'vacant' check (status in ('vacant', 'occupied')),
   created_at timestamptz not null default now()
 );
 
--- 3. Active Tenancy Links (Tenant <-> Property Pairing)
-create table public.tenancies (
+-- 3. Leases
+create table public.leases (
   id uuid primary key default gen_random_uuid(),
   property_id uuid not null references public.properties(id) on delete cascade,
-  tenant_id uuid not null references public.profiles(id) on delete cascade,
-  monthly_rent numeric(10, 2) not null,
-  lease_start date not null,
-  lease_end date,
-  status text not null default 'active' check (status in ('active', 'ended')),
+  tenant_id uuid references public.profiles(id),
+  tenant_name text,
+  tenant_phone text,
+  invite_code text unique not null,
+  start_date date not null,
+  active boolean not null default true,
   created_at timestamptz not null default now()
 );
 
--- 4. Maintenance & Issue Tickets
-create table public.issues (
+-- 4. Rent payments
+create table public.rent_payments (
   id uuid primary key default gen_random_uuid(),
+  lease_id uuid not null references public.leases(id) on delete cascade,
   property_id uuid not null references public.properties(id) on delete cascade,
-  reported_by uuid not null references public.profiles(id),
-  title text not null,
-  description text,
-  category text not null check (category in ('plumbing', 'electrical', 'appliance', 'structural', 'other')),
-  status text not null default 'open' check (status in ('open', 'in_progress', 'resolved')),
-  photo_urls text[] default '{}',
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
-
--- 5. Rent & Utility Ledger
-create table public.ledger_entries (
-  id uuid primary key default gen_random_uuid(),
-  tenancy_id uuid not null references public.tenancies(id) on delete cascade,
-  entry_type text not null check (entry_type in ('rent', 'electricity', 'water', 'maintenance', 'other')),
+  month_label text not null,
   amount numeric(10, 2) not null,
-  due_date date not null,
-  status text not null default 'pending' check (status in ('pending', 'paid', 'overdue')),
+  status text not null default 'pending' check (status in ('paid', 'pending', 'overdue')),
+  payment_method text check (payment_method in ('cash', 'transfer', 'mobile_money')),
+  note text,
   paid_at timestamptz,
-  notes text,
+  created_at timestamptz not null default now()
+);
+
+-- 5. Maintenance logs
+create table public.maintenance_logs (
+  id uuid primary key default gen_random_uuid(),
+  property_id uuid not null references public.properties(id) on delete cascade,
+  lease_id uuid references public.leases(id),
+  created_by uuid not null references public.profiles(id),
+  title text not null,
+  category text not null check (category in ('plumbing', 'electrical', 'appliance', 'general')),
+  description text,
+  status text not null default 'open' check (status in ('open', 'in_progress', 'resolved')),
   created_at timestamptz not null default now()
 );
 ```
 
 ---
 
-## 5. Row Level Security (RLS)
+## 3. Row Level Security (RLS)
 
-| Table | Tenant Access | Landlord Access |
-|---|---|---|
-| `profiles` | Own row only (read + update) | Own row only (read + update) |
-| `properties` | SELECT via active tenancy | Full CRUD (`landlord_id = auth.uid()`) |
-| `tenancies` | SELECT own (`tenant_id = auth.uid()`) | Full CRUD |
-| `issues` | INSERT + SELECT (linked property) | Full CRUD + status updates |
-| `ledger_entries` | SELECT (linked tenancy) | INSERT + mark as paid |
-
-### Key RLS Policies (pseudo-SQL)
-
-```sql
--- profiles: own row only
-auth.uid() = id
-
--- properties: tenant read via tenancy
-exists (
-  select 1 from tenancies
-  where tenancies.property_id = properties.id
-  and tenancies.tenant_id = auth.uid()
-  and tenancies.status = 'active'
-)
-
--- issues: status update restricted to landlord
--- tenant can cancel own issue while status = 'open'
-```
+| Table | Tenant access | Landlord access |
+| --- | --- | --- |
+| `profiles` | Read/update own row | Read/update own row |
+| `properties` | Select through an active lease | Full CRUD on owned properties (`landlord_id = auth.uid()`) |
+| `leases` | Select own lease (`tenant_id = auth.uid()`) | Full CRUD |
+| `rent_payments` | Select own payments | Full CRUD |
+| `maintenance_logs` | Insert and select for linked property | Full CRUD and status updates |
 
 ---
 
-## 6. Core Features
+## 4. Offline sync
 
-### 6.1 Auth & Role-Switching Dashboard
+### SQLite outbox
 
-- Supabase Auth (email + password)
-- On login → upsert `profiles` row
-- `profiles.active_role` toggle: `tenant` ↔ `landlord`
-- Dashboard renders different cards/CTAs per active role
-
-**Tenant Dashboard shows:**
-- Current property + lease dates
-- Open issues count
-- Upcoming ledger payments
-
-**Landlord Dashboard shows:**
-- All properties + active tenancies
-- Pending issue tickets
-- Overdue ledger entries
-
----
-
-### 6.2 Digital Property Passport
-
-- Property metadata: title, address, unit number
-- Lease dates from `tenancies` (start, end, monthly rent, status)
-- Linked tenant + landlord profile cards
-- Property rules / documents (text or URL fields)
-
----
-
-### 6.3 Maintenance & Issue Reporting (Offline-First)
-
-**Tenant flow:**
-1. Tap "Report Issue" → camera/gallery picker
-2. Fill: title, category, description, urgency
-3. Submit → compressed image + form saved to SQLite `outbox`
-
-**Sync flow (triggered by NetInfo online event):**
-```
-[SQLite outbox row]
-      ↓
-[Upload local_image_uri → Supabase Storage (issue-photos)]
-      ↓
-[Replace URI with public Storage URL]
-      ↓
-[INSERT into issues table (Supabase)]
-      ↓
-[outbox.sync_status = 'synced']
-      ↓
-[Realtime pushes update to landlord client]
-```
-
-**SQLite outbox schema:**
 ```sql
 create table outbox (
   id integer primary key autoincrement,
   table_name text not null,
-  payload text not null,       -- JSON stringified row
+  payload text not null,
   local_image_uri text,
-  sync_status text not null default 'pending'  -- pending | synced | failed
+  sync_status text not null default 'pending'
 );
 ```
 
-**Issue status flow:**
-```
-open → in_progress → resolved
-```
-
-- Realtime subscription on `issues` table → live status badge updates
-- Tenant can cancel own issue while `status = 'open'`
-
----
-
-### 6.4 Rent & Utility Ledger
-
-- Entry types: `rent`, `electricity`, `water`, `maintenance`, `other`
-- Landlord creates entries with amount + due date
-- Status flow: `pending` → `paid` (landlord marks) / `overdue` (auto or manual)
-- Both parties share the same ledger view for the tenancy
-- Realtime subscription on `ledger_entries`
-
----
-
-### 6.5 Trilingual Localization & Settings
-
-| Setting | Options |
-|---|---|
-| Language | English (`en`), French (`fr`), Arabic (`ar`) |
-| RTL Support | Required for Arabic |
-| Storage | `profiles.preferred_language` (persisted to Supabase) |
-| Demo Mode | Seeds fake property/issue/ledger data for demos |
-
-**Settings screen controls:**
-- Edit profile (name, phone)
-- Switch active role
-- Change language
-- Toggle demo mode
-- Sign out
-
----
-
-## 7. Offline-First Architecture Summary
+### Sync sequence
 
 ```
-┌─────────────────────────────────────────────┐
-│                  Device                      │
-│                                              │
-│  Camera → Compress → SQLite outbox           │
-│                          │                   │
-│              NetInfo detects online          │
-│                          │                   │
-│              Sync Worker runs                │
-│                          │                   │
-└──────────────────────────┼───────────────────┘
-                           ↓
-              ┌────────────────────────┐
-              │       Supabase         │
-              │                        │
-              │  Storage (photos)      │
-              │  Postgres (issues)     │
-              │  Realtime (broadcast)  │
-              └────────────────────────┘
-                           ↓
-              All subscribed clients update live
+Device: save issue locally → NetInfo detects connectivity
+  → sync worker uploads image → upserts row in Supabase
+  → marks outbox item synced → Realtime updates subscribed clients
 ```
 
 ---
 
-## 8. Realtime Subscriptions
+## 5. Working steps
 
-| Table | Subscribed By | Event |
-|---|---|---|
-| `issues` | Tenant + Landlord | INSERT, UPDATE (status changes) |
-| `ledger_entries` | Tenant + Landlord | INSERT, UPDATE (paid_at, status) |
+### Step 1 — Set up Git and the project folders ✅
 
----
+- Work on the `dev` branch. `.gitignore` excludes `.env`, `node_modules/`, and `.expo/`.
+- Created `src/types/`, `src/lib/`, `src/components/`, `src/context/`.
+- Route groups: `(auth)/`, `(landlord)/`, `(tenant)/`.
 
-## 9. Deployment & Portfolio
+### Step 2 — Set up Supabase and define the database
 
-| Target | Method |
-|---|---|
-| Android | EAS Build → internal preview `.apk` |
-| Showcase | Vercel-hosted landing page |
-| Demo | Walkthrough video + test credentials on showcase page |
-| Demo Mode | In-app toggle to seed fake data (no real account needed) |
+- Run the starter SQL above in the Supabase SQL editor.
+- Enable RLS on all tables and add policies per the table above.
+- Create the `issue-photos` Storage bucket (public).
+- Add `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` to `.env`.
 
----
+### Step 3 — Build authentication and role-based routing
 
-## 10. Immediate Next Steps (Dev Order)
+1. Connect Supabase in `src/lib/supabase.ts`.
+2. Build Register and Login screens. New users choose Landlord or Tenant; save role to `profiles`.
+3. Root `index.tsx`: signed out → `/(auth)/login`; landlord → `/(landlord)`; tenant → `/(tenant)`.
+4. Test on Expo Go before continuing.
 
-1. `src/lib/supabase.ts` — Supabase client init
-2. `src/lib/db.ts` — SQLite init + outbox table creation
-3. `src/app/index.tsx` — Session check → redirect to `(auth)/login` or `(tabs)/dashboard`
-4. `src/app/(auth)/login.tsx` + `register.tsx` — Auth screens
-5. `src/i18n/` — en/fr/ar translation files + i18n provider
-6. `src/app/(tabs)/dashboard/index.tsx` — Role-aware dashboard
-7. `src/app/(tabs)/issues/` — Issue list + report form (offline-first)
-8. `src/lib/sync.ts` — Outbox sync worker
-9. `src/app/(tabs)/ledger/index.tsx` — Ledger view
-10. `src/app/(tabs)/settings/index.tsx` — Profile + language + demo mode
+### Step 4 — Complete the landlord workflow
+
+1. **Properties:** List units with Vacant/Occupied badges; Add Property form.
+2. **Lease setup:** Manual tenant assignment (name, phone, start date); generate six-character `invite_code`; copy/share controls.
+3. **Rent tracking:** Add monthly rent entries; change status Pending → Paid; capture payment method and note.
+4. **Maintenance logs:** Create logs; update status Open → In Progress → Resolved.
+5. **Dashboard:** Total Units, Occupied Units, Rent Collected This Month, Open Issues.
+
+### Step 5 — Build the tenant workflow
+
+1. **Link Home:** Invite-code field → find matching lease → set `tenant_id = currentUser.id`.
+2. **My Home (`/(tenant)/index.tsx`):** Property details, monthly rent, recent payment status.
+3. **Tenant Logs (`/(tenant)/logs.tsx`):** Maintenance logs for linked property; Report Issue action.
+
+### Step 6 — Security, polish, test, and merge
+
+1. Enable RLS: landlords access only their own data; tenants access only their linked lease/property.
+2. Polish: loading indicators, empty states, form validation, error alerts.
+3. Test both roles on Expo Go.
+4. Merge `dev` into `main`.

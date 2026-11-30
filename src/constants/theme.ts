@@ -1,26 +1,97 @@
 /**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://unistyl.es/), etc.
+ * HomeLog / TenantCare — centralized design tokens.
+ * Light-mode only for v1. All tokens live here so dark mode can be added later
+ * by extending the `dark` object without touching component files.
  */
 
 import '@/global.css';
 
 import { Platform } from 'react-native';
 
+// ---------------------------------------------------------------------------
+// Brand
+// ---------------------------------------------------------------------------
+export const Brand = {
+  /** Primary brand — Desert Amber */
+  primary: '#D97706',
+  /** Pressed / active state */
+  primaryDark: '#B45309',
+  /** Light tinted surface behind brand elements */
+  primarySurface: '#FEF3C7',
+  /** High-contrast text on amber backgrounds */
+  primaryForeground: '#1C1917',
+} as const;
+
+// ---------------------------------------------------------------------------
+// Semantic status colors
+// ---------------------------------------------------------------------------
+export const Status = {
+  /** paid, resolved, verified, active */
+  successText: '#166534',
+  successBg: '#DCFCE7',
+  successBorder: '#86EFAC',
+
+  /** pending, in_progress, queued */
+  warningText: '#92400E',
+  warningBg: '#FEF3C7',
+  warningBorder: '#FCD34D',
+
+  /** overdue, emergency, failed */
+  errorText: '#991B1B',
+  errorBg: '#FEE2E2',
+  errorBorder: '#FCA5A5',
+
+  /** informational / open */
+  infoText: '#1E40AF',
+  infoBg: '#DBEAFE',
+  infoBorder: '#93C5FD',
+} as const;
+
+// ---------------------------------------------------------------------------
+// Full palette (light only for v1; dark shell kept for future extension)
+// ---------------------------------------------------------------------------
 export const Colors = {
   light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
+    // Base
+    text: '#111827',
+    textSecondary: '#6B7280',
+    textDisabled: '#9CA3AF',
+
+    // Surfaces
+    background: '#F9FAFB',
+    surface: '#FFFFFF',
+    backgroundElement: '#F3F4F6',
+    backgroundSelected: '#E5E7EB',
+
+    // Borders
+    border: '#E5E7EB',
+    borderStrong: '#D1D5DB',
+
+    // Brand aliases
+    primary: Brand.primary,
+    primaryDark: Brand.primaryDark,
+    primarySurface: Brand.primarySurface,
+    primaryForeground: Brand.primaryForeground,
+
+    // Status aliases
+    ...Status,
   },
+  // Shell for future dark mode — mirrors light keys
   dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
+    text: '#F9FAFB',
+    textSecondary: '#9CA3AF',
+    textDisabled: '#6B7280',
+    background: '#111827',
+    surface: '#1F2937',
+    backgroundElement: '#374151',
+    backgroundSelected: '#4B5563',
+    border: '#374151',
+    borderStrong: '#4B5563',
+    primary: Brand.primary,
+    primaryDark: Brand.primaryDark,
+    primarySurface: '#3D2A00',
+    primaryForeground: Brand.primaryForeground,
+    ...Status,
   },
 } as const;
 
