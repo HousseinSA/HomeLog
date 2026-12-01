@@ -1,5 +1,6 @@
 import { Session, User } from '@supabase/supabase-js';
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import { router } from 'expo-router';
 
 import { getSupabase } from '@/lib/supabase';
 import { Profile } from '@/types';
@@ -31,7 +32,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session);
       if (session) fetchProfile(session.user.id);
-      else { setProfile(null); setLoading(false); }
+      else { setProfile(null); setLoading(false); router.replace('/(auth)/login'); }
     });
 
     return () => subscription.unsubscribe();
@@ -41,10 +42,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data } = await getSupabase().from('profiles').select('*').eq('id', userId).single();
     setProfile(data);
     setLoading(false);
+    if (data) router.replace(data.role === 'landlord' ? '/(landlord)' : '/(tenant)');
   }
 
   async function signOut() {
     await getSupabase().auth.signOut();
+    router.replace('/(auth)/login');
   }
 
   return (

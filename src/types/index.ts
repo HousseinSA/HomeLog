@@ -1,7 +1,7 @@
 export interface Profile {
   id: string;
   full_name: string;
-  phone?: string;
+  phone: string;
   role: 'landlord' | 'tenant';
   created_at: string;
 }

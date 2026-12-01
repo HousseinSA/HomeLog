@@ -93,7 +93,7 @@ src/
 
 | Table | Key fields |
 | --- | --- |
-| `profiles` | `id` (UUID linked to `auth.users`), `full_name`, `phone`, `role` (`landlord` or `tenant`), `created_at` |
+| `profiles` | `id` (UUID linked to `auth.users`), `full_name`, `phone` (Mauritanian format: `+222 XXXX XXXX`), `role` (`landlord` or `tenant`), `created_at` |
 | `properties` | `id`, `landlord_id`, `name` (e.g. "Apt 2A"), `address`, `monthly_rent`, `status` (`vacant` or `occupied`), `created_at` |
 | `leases` | `id`, `property_id`, nullable `tenant_id`, `tenant_name`, `tenant_phone`, unique six-character `invite_code`, `start_date`, `active` |
 | `rent_payments` | `id`, `lease_id`, `property_id`, `month_label` (e.g. `2026-12`), `amount`, `status` (`paid`, `pending`, `overdue`), `payment_method` (cash, transfer, mobile money), `note`, `paid_at` |
