@@ -250,6 +250,6 @@ Device: save issue locally → NetInfo detects connectivity
 ### Step 6 — Security, polish, test, and merge
 
 1. Enable RLS: landlords access only their own data; tenants access only their linked lease/property.
-2. Polish: loading indicators, empty states, form validation, error alerts.
+2. Polish: loading indicators, empty states, form validation, error alertffs.
 3. Test both roles on Expo Go.
 4. Merge `dev` into `main`.
