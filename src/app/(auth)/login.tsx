@@ -8,7 +8,8 @@ import { useTranslation } from 'react-i18next';
 import { getSupabase } from '@/lib/supabase';
 import { Button } from '@/components/Button';
 import { Input } from '@/components/Input';
-import { Colors, Spacing, Brand, Fonts, Radii } from '@/constants/theme';
+import { theme, Spacing, Fonts, Radii } from '@/constants/theme';
+import { Background } from '@/components/Background';
 import { phoneToEmail } from '@/lib/auth';
 
 export default function Login() {
@@ -49,12 +50,13 @@ export default function Login() {
   }
 
   return (
+    <Background>
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
 
         <View style={styles.logoBox}>
           <View style={styles.logoCircle}>
-            <Ionicons name="home" size={34} color="#fff" />
+            <Ionicons name="home" size={34} color={theme.light.textOnPrimary} />
           </View>
           <Text style={styles.appName}>{t('common.appName')}</Text>
         </View>
@@ -95,13 +97,13 @@ export default function Login() {
 
       </ScrollView>
     </KeyboardAvoidingView>
+    </Background>
   );
 }
 
 const styles = StyleSheet.create({
   flex: {
     flex: 1,
-    backgroundColor: Colors.light.background,
   },
   container: {
     flexGrow: 1,
@@ -118,30 +120,22 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: 22,
-    backgroundColor: Brand.primary,
+    backgroundColor: theme.light.primary,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: Brand.primary,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.35,
-    shadowRadius: 10,
-    elevation: 8,
   },
   appName: {
     fontSize: 24,
     fontFamily: Fonts.bold,
-    color: Colors.light.text,
+    color: theme.light.textPrimary,
   },
   card: {
-    backgroundColor: Colors.light.surface,
+    backgroundColor: theme.light.surface,
     borderRadius: Radii.xl,
     padding: 24,
     gap: 20,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 12,
-    elevation: 4,
+    borderWidth: 1,
+    borderColor: theme.light.border,
   },
   cardHeader: {
     gap: 4,
@@ -149,12 +143,12 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 22,
     fontFamily: Fonts.bold,
-    color: Colors.light.text,
+    color: theme.light.textPrimary,
   },
   subtitle: {
     fontSize: 14,
     fontFamily: Fonts.regular,
-    color: Colors.light.textSecondary,
+    color: theme.light.textSecondary,
   },
   linkRow: {
     alignItems: 'center',
@@ -163,10 +157,10 @@ const styles = StyleSheet.create({
   linkText: {
     fontSize: 14,
     fontFamily: Fonts.regular,
-    color: Colors.light.textSecondary,
+    color: theme.light.textSecondary,
   },
   linkBold: {
-    color: Brand.primary,
+    color: theme.light.primary,
     fontFamily: Fonts.semiBold,
   },
 });

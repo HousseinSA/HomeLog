@@ -8,7 +8,8 @@ import { useTranslation } from 'react-i18next';
 import { getSupabase } from '@/lib/supabase';
 import { Button } from '@/components/Button';
 import { Input } from '@/components/Input';
-import { Colors, Spacing, Brand, Fonts, Radii } from '@/constants/theme';
+import { theme, Spacing, Fonts, Radii } from '@/constants/theme';
+import { Background } from '@/components/Background';
 import { phoneToEmail } from '@/lib/auth';
 
 const ROLES = [
@@ -77,12 +78,13 @@ export default function Register() {
   }
 
   return (
+    <Background>
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
 
         <View style={styles.logoBox}>
           <View style={styles.logoCircle}>
-            <Ionicons name="home" size={34} color="#fff" />
+            <Ionicons name="home" size={34} color={theme.light.textOnPrimary} />
           </View>
           <Text style={styles.appName}>{t('common.appName')}</Text>
         </View>
@@ -125,7 +127,7 @@ export default function Register() {
               {ROLES.map(r => (
                 <Pressable key={r.value} onPress={() => setRole(r.value)} style={[styles.roleCard, role === r.value && styles.roleCardSelected]}>
                   <View style={[styles.roleIconBox, role === r.value && styles.roleIconBoxSelected]}>
-                    <Ionicons name={r.icon} size={24} color={role === r.value ? '#fff' : Colors.light.textSecondary} />
+                    <Ionicons name={r.icon} size={24} color={role === r.value ? theme.light.textOnPrimary : theme.light.textSecondary} />
                   </View>
                   <Text style={[styles.roleCardLabel, role === r.value && styles.roleCardLabelSelected]}>{t(r.label)}</Text>
                   <Text style={styles.roleCardDesc}>{t(r.desc)}</Text>
@@ -143,13 +145,13 @@ export default function Register() {
 
       </ScrollView>
     </KeyboardAvoidingView>
+    </Background>
   );
 }
 
 const styles = StyleSheet.create({
   flex: {
     flex: 1,
-    backgroundColor: Colors.light.background,
   },
   container: {
     flexGrow: 1,
@@ -166,30 +168,22 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: 22,
-    backgroundColor: Brand.primary,
+    backgroundColor: theme.light.primary,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: Brand.primary,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.35,
-    shadowRadius: 10,
-    elevation: 8,
   },
   appName: {
     fontSize: 24,
     fontFamily: Fonts.bold,
-    color: Colors.light.text,
+    color: theme.light.textPrimary,
   },
   card: {
-    backgroundColor: Colors.light.surface,
+    backgroundColor: theme.light.surface,
     borderRadius: Radii.xl,
     padding: 24,
     gap: 20,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 12,
-    elevation: 4,
+    borderWidth: 1,
+    borderColor: theme.light.border,
   },
   cardHeader: {
     gap: 4,
@@ -197,17 +191,17 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 22,
     fontFamily: Fonts.bold,
-    color: Colors.light.text,
+    color: theme.light.textPrimary,
   },
   subtitle: {
     fontSize: 14,
     fontFamily: Fonts.regular,
-    color: Colors.light.textSecondary,
+    color: theme.light.textSecondary,
   },
   roleLabel: {
     fontSize: 14,
     fontFamily: Fonts.semiBold,
-    color: Colors.light.text,
+    color: theme.light.textPrimary,
     marginBottom: Spacing.two,
   },
   roleRow: {
@@ -216,42 +210,43 @@ const styles = StyleSheet.create({
   },
   roleCard: {
     flex: 1,
-    borderRadius: 14,
-    borderWidth: 1.5,
-    borderColor: Colors.light.border,
+    borderRadius: Radii.lg,
+    borderWidth: 1,
+    borderColor: theme.light.border,
     paddingVertical: 16,
     paddingHorizontal: Spacing.two,
     alignItems: 'center',
     gap: 6,
-    backgroundColor: Colors.light.background,
+    backgroundColor: theme.light.bg,
   },
   roleCardSelected: {
-    borderColor: Brand.primary,
-    backgroundColor: Brand.primarySurface,
+    borderColor: theme.light.primary,
+    backgroundColor: theme.light.primarySoft,
   },
   roleIconBox: {
     width: 48,
     height: 48,
-    borderRadius: 14,
-    backgroundColor: Colors.light.backgroundElement,
+    borderRadius: Radii.lg,
+    backgroundColor: theme.light.bg,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 4,
   },
   roleIconBoxSelected: {
-    backgroundColor: Brand.primary,
+    backgroundColor: theme.light.primary,
   },
   roleCardLabel: {
     fontSize: 15,
     fontFamily: Fonts.semiBold,
-    color: Colors.light.text,
+    color: theme.light.textPrimary,
   },
   roleCardLabelSelected: {
-    color: Brand.primaryDark,
+    color: theme.light.primary,
   },
   roleCardDesc: {
     fontSize: 12,
-    color: Colors.light.textSecondary,
+    fontFamily: Fonts.regular,
+    color: theme.light.textSecondary,
     textAlign: 'center',
   },
   linkRow: {
@@ -261,10 +256,10 @@ const styles = StyleSheet.create({
   linkText: {
     fontSize: 14,
     fontFamily: Fonts.regular,
-    color: Colors.light.textSecondary,
+    color: theme.light.textSecondary,
   },
   linkBold: {
-    color: Brand.primary,
+    color: theme.light.primary,
     fontFamily: Fonts.semiBold,
   },
 });

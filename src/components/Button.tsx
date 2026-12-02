@@ -1,6 +1,6 @@
 import { Pressable, Text, StyleSheet, ActivityIndicator } from 'react-native';
 
-import { Colors, Fonts, Radii } from '@/constants/theme';
+import { theme, Fonts, Radii } from '@/constants/theme';
 
 interface ButtonProps {
   label: string;
@@ -23,7 +23,7 @@ export function Button({ label, onPress, variant = 'primary', loading, disabled 
         (pressed || disabled) && styles.dimmed,
       ]}>
       {loading
-        ? <ActivityIndicator color={isPrimary ? '#fff' : Colors.light.primary} />
+        ? <ActivityIndicator color={isPrimary ? theme.light.textOnPrimary : theme.light.primary} />
         : <Text style={[styles.label, !isPrimary && styles.labelOutline]}>{label}</Text>
       }
     </Pressable>
@@ -39,19 +39,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
   primary: {
-    backgroundColor: Colors.light.primary,
+    backgroundColor: theme.light.primary,
   },
   outline: {
-    borderWidth: 1.5,
-    borderColor: Colors.light.primary,
+    borderWidth: 1,
+    borderColor: theme.light.primary,
   },
   label: {
     fontSize: 16,
     fontFamily: Fonts.semiBold,
-    color: '#fff',
+    color: theme.light.textOnPrimary,
   },
   labelOutline: {
-    color: Colors.light.primary,
+    color: theme.light.primary,
   },
   dimmed: {
     opacity: 0.6,
