@@ -3,19 +3,21 @@ import { View, Text, StyleSheet, ScrollView, Pressable, KeyboardAvoidingView, Pl
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import Toast from 'react-native-toast-message';
+import { useTranslation } from 'react-i18next';
 
 import { getSupabase } from '@/lib/supabase';
 import { Button } from '@/components/Button';
 import { Input } from '@/components/Input';
-import { Colors, Spacing, Brand } from '@/constants/theme';
+import { Colors, Spacing, Brand, Fonts, Radii } from '@/constants/theme';
 import { phoneToEmail } from '@/lib/auth';
 
 const ROLES = [
-  { value: 'tenant', icon: 'home-outline', label: 'Tenant', desc: 'I rent a property' },
-  { value: 'landlord', icon: 'key-outline', label: 'Landlord', desc: 'I own properties' },
+  { value: 'tenant', icon: 'home-outline', label: 'auth.register.tenant', desc: 'auth.register.tenantDesc' },
+  { value: 'landlord', icon: 'key-outline', label: 'auth.register.landlord', desc: 'auth.register.landlordDesc' },
 ] as const;
 
 export default function Register() {
+  const { t } = useTranslation();
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [phoneError, setPhoneError] = useState('');
@@ -32,7 +34,7 @@ export default function Register() {
     const digits = value.replace(/\D/g, '').slice(0, 8);
     setPhone(digits);
     if (digits.length > 0 && !['2', '3', '4'].includes(digits[0])) {
-      setPhoneError('Number must start with 2, 3, or 4');
+      setPhoneError(t('auth.validation.phoneStart'));
     } else {
       setPhoneError('');
     }
@@ -40,19 +42,19 @@ export default function Register() {
 
   async function handleRegister() {
     if (!fullName.trim() || !phone.trim() || !password.trim() || !confirmPassword.trim()) {
-      Toast.show({ type: 'error', text1: 'Missing fields', text2: 'Please fill in all fields.' });
+      Toast.show({ type: 'error', text1: t('common.missingFields'), text2: t('common.missingFieldsDesc') });
       return;
     }
     if (phone.length < 8 || !['2', '3', '4'].includes(phone[0])) {
-      Toast.show({ type: 'error', text1: 'Invalid number', text2: 'Please enter a valid Mauritanian phone number.' });
+      Toast.show({ type: 'error', text1: t('common.invalidNumber'), text2: t('common.invalidNumberDesc') });
       return;
     }
     if (password.length < 6) {
-      Toast.show({ type: 'error', text1: 'Weak password', text2: 'Password must be at least 6 characters.' });
+      Toast.show({ type: 'error', text1: t('auth.register.weakPassword'), text2: t('auth.register.weakPasswordDesc') });
       return;
     }
     if (password !== confirmPassword) {
-      Toast.show({ type: 'error', text1: 'Password mismatch', text2: 'Passwords do not match.' });
+      Toast.show({ type: 'error', text1: t('common.missingFields'), text2: t('auth.register.passwordsMismatch') });
       return;
     }
     setLoading(true);
@@ -66,9 +68,9 @@ export default function Register() {
       setLoading(false);
       Toast.show({
         type: 'error',
-        text1: 'Registration failed',
+        text1: t('auth.register.registrationFailed'),
         text2: error.code === 'user_already_exists'
-          ? 'An account with this phone number already exists.'
+          ? t('auth.register.phoneExists')
           : error.message,
       });
     }
@@ -82,61 +84,61 @@ export default function Register() {
           <View style={styles.logoCircle}>
             <Ionicons name="home" size={34} color="#fff" />
           </View>
-          <Text style={styles.appName}>HomeLog</Text>
+          <Text style={styles.appName}>{t('common.appName')}</Text>
         </View>
 
         <View style={styles.card}>
           <View style={styles.cardHeader}>
-            <Text style={styles.title}>Create account</Text>
-            <Text style={styles.subtitle}>Join HomeLog today</Text>
+            <Text style={styles.title}>{t('auth.register.title')}</Text>
+            <Text style={styles.subtitle}>{t('auth.register.subtitle')}</Text>
           </View>
 
-          <Input label="Full name" value={fullName} onChangeText={setFullName} placeholder="John Doe" leftIcon="person-outline" autoCapitalize="words" />
+          <Input label={t('auth.register.fullNameLabel')} value={fullName} onChangeText={setFullName} placeholder={t('auth.register.fullNamePlaceholder')} leftIcon="person-outline" autoCapitalize="words" />
           <Input
-            label="Phone number"
+            label={t('auth.register.phoneLabel')}
             value={phone}
             onChangeText={handlePhoneChange}
-            placeholder="XXXX XXXX"
+            placeholder={t('auth.register.phonePlaceholder')}
             keyboardType="phone-pad"
             maxLength={8}
             error={phoneError}
             leftIcon="call-outline"
             leftLabel="+222"
           />
-          <Input label="Password" value={password} onChangeText={setPassword} placeholder="6–16 characters" secureTextEntry leftIcon="lock-closed-outline" maxLength={16} />
+          <Input label={t('auth.register.passwordLabel')} value={password} onChangeText={setPassword} placeholder={t('auth.register.passwordPlaceholder')} secureTextEntry leftIcon="lock-closed-outline" maxLength={16} />
           <Input
-            label="Confirm password"
+            label={t('auth.register.confirmPasswordLabel')}
             value={confirmPassword}
             onChangeText={setConfirmPassword}
             onBlur={() => setConfirmTouched(true)}
-            placeholder="Repeat your password"
+            placeholder={t('auth.register.confirmPasswordPlaceholder')}
             secureTextEntry
             leftIcon="lock-closed-outline"
             maxLength={16}
-            error={passwordsMismatch ? 'Passwords do not match' : ''}
-            hint={passwordsMatch ? '✓ Passwords match' : ''}
+            error={passwordsMismatch ? t('auth.register.passwordsMismatch') : ''}
+            hint={passwordsMatch ? t('auth.register.passwordsMatch') : ''}
           />
 
           <View>
-            <Text style={styles.roleLabel}>I am a</Text>
+            <Text style={styles.roleLabel}>{t('auth.register.iAm')}</Text>
             <View style={styles.roleRow}>
               {ROLES.map(r => (
                 <Pressable key={r.value} onPress={() => setRole(r.value)} style={[styles.roleCard, role === r.value && styles.roleCardSelected]}>
                   <View style={[styles.roleIconBox, role === r.value && styles.roleIconBoxSelected]}>
                     <Ionicons name={r.icon} size={24} color={role === r.value ? '#fff' : Colors.light.textSecondary} />
                   </View>
-                  <Text style={[styles.roleCardLabel, role === r.value && styles.roleCardLabelSelected]}>{r.label}</Text>
-                  <Text style={styles.roleCardDesc}>{r.desc}</Text>
+                  <Text style={[styles.roleCardLabel, role === r.value && styles.roleCardLabelSelected]}>{t(r.label)}</Text>
+                  <Text style={styles.roleCardDesc}>{t(r.desc)}</Text>
                 </Pressable>
               ))}
             </View>
           </View>
 
-          <Button label="Create account" onPress={handleRegister} loading={loading} />
+          <Button label={t('auth.register.createAccount')} onPress={handleRegister} loading={loading} />
         </View>
 
         <Pressable onPress={() => router.replace('/(auth)/login')} style={styles.linkRow}>
-          <Text style={styles.linkText}>Already have an account? <Text style={styles.linkBold}>Sign in</Text></Text>
+          <Text style={styles.linkText}>{t('auth.register.alreadyHaveAccount')} <Text style={styles.linkBold}>{t('auth.register.signIn')}</Text></Text>
         </Pressable>
 
       </ScrollView>
@@ -151,7 +153,7 @@ const styles = StyleSheet.create({
   },
   container: {
     flexGrow: 1,
-    paddingHorizontal: 24,
+    paddingHorizontal: 16,
     paddingVertical: Spacing.five,
     gap: 28,
     justifyContent: 'center',
@@ -175,35 +177,36 @@ const styles = StyleSheet.create({
   },
   appName: {
     fontSize: 24,
-    fontWeight: '700',
+    fontFamily: Fonts.bold,
     color: Colors.light.text,
   },
   card: {
     backgroundColor: Colors.light.surface,
-    borderRadius: 20,
+    borderRadius: Radii.xl,
     padding: 24,
     gap: 20,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.07,
-    shadowRadius: 10,
-    elevation: 3,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 12,
+    elevation: 4,
   },
   cardHeader: {
     gap: 4,
   },
   title: {
     fontSize: 22,
-    fontWeight: '700',
+    fontFamily: Fonts.bold,
     color: Colors.light.text,
   },
   subtitle: {
     fontSize: 14,
+    fontFamily: Fonts.regular,
     color: Colors.light.textSecondary,
   },
   roleLabel: {
     fontSize: 14,
-    fontWeight: '600',
+    fontFamily: Fonts.semiBold,
     color: Colors.light.text,
     marginBottom: Spacing.two,
   },
@@ -240,7 +243,7 @@ const styles = StyleSheet.create({
   },
   roleCardLabel: {
     fontSize: 15,
-    fontWeight: '600',
+    fontFamily: Fonts.semiBold,
     color: Colors.light.text,
   },
   roleCardLabelSelected: {
@@ -257,10 +260,11 @@ const styles = StyleSheet.create({
   },
   linkText: {
     fontSize: 14,
+    fontFamily: Fonts.regular,
     color: Colors.light.textSecondary,
   },
   linkBold: {
     color: Brand.primary,
-    fontWeight: '600',
+    fontFamily: Fonts.semiBold,
   },
 });

@@ -93,7 +93,7 @@ src/
 
 | Table | Key fields |
 | --- | --- |
-| `profiles` | `id` (UUID linked to `auth.users`), `full_name`, `phone` (Mauritanian format: `+222 XXXX XXXX`), `role` (`landlord` or `tenant`), `created_at` |
+| `profiles` | `id` (UUID linked to `auth.users`), `full_name`, `phone` not null (Mauritanian format: `+222 XXXX XXXX`), `role` (`landlord` or `tenant`), `created_at` |
 | `properties` | `id`, `landlord_id`, `name` (e.g. "Apt 2A"), `address`, `monthly_rent`, `status` (`vacant` or `occupied`), `created_at` |
 | `leases` | `id`, `property_id`, nullable `tenant_id`, `tenant_name`, `tenant_phone`, unique six-character `invite_code`, `start_date`, `active` |
 | `rent_payments` | `id`, `lease_id`, `property_id`, `month_label` (e.g. `2026-12`), `amount`, `status` (`paid`, `pending`, `overdue`), `payment_method` (cash, transfer, mobile money), `note`, `paid_at` |
@@ -116,7 +116,7 @@ profiles (landlord) ──< properties ──< leases >── profiles (tenant)
 create table public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   full_name text not null,
-  phone text,
+  phone text not null,
   role text not null default 'tenant' check (role in ('tenant', 'landlord')),
   created_at timestamptz not null default now()
 );
@@ -219,14 +219,14 @@ Device: save issue locally → NetInfo detects connectivity
 - Created `src/types/`, `src/lib/`, `src/components/`, `src/context/`.
 - Route groups: `(auth)/`, `(landlord)/`, `(tenant)/`.
 
-### Step 2 — Set up Supabase and define the database
+### Step 2 — Set up Supabase and define the database ✅
 
 - Run the starter SQL above in the Supabase SQL editor.
 - Enable RLS on all tables and add policies per the table above.
 - Create the `issue-photos` Storage bucket (public).
 - Add `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` to `.env`.
 
-### Step 3 — Build authentication and role-based routing
+### Step 3 — Build authentication and role-based routing ✅
 
 1. Connect Supabase in `src/lib/supabase.ts`.
 2. Build Register and Login screens. New users choose Landlord or Tenant; save role to `profiles`.

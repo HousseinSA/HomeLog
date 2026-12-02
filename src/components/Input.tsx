@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { TextInput, Text, View, StyleSheet, TextInputProps, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
-import { Colors } from '@/constants/theme';
+import { Colors, Fonts, Radii } from '@/constants/theme';
 
 interface InputProps extends TextInputProps {
   label?: string;
@@ -58,33 +58,33 @@ const styles = StyleSheet.create({
   wrapper: { gap: 4 },
   label: {
     fontSize: 14,
-    fontWeight: '500',
-    color: Colors.light.text,
+    fontFamily: Fonts.medium,
+    color: Colors.light.textSecondary,
   },
   inputRow: {
     flexDirection: 'row',
     alignItems: 'center',
     height: 48,
     borderWidth: 1.5,
-    borderColor: Colors.light.border,
-    borderRadius: 10,
+    borderColor: Colors.light.borderStrong,
+    borderRadius: Radii.md,
     backgroundColor: Colors.light.surface,
   },
   leftIcon: {
-    paddingLeft: 12,
+    paddingStart: 12,
   },
   leftLabel: {
     paddingHorizontal: 12,
     fontSize: 16,
     color: Colors.light.textDisabled,
-    borderRightWidth: 1.5,
-    borderRightColor: Colors.light.border,
+    borderEndWidth: 1.5,
+    borderEndColor: Colors.light.border,
     height: '100%',
     textAlignVertical: 'center',
     lineHeight: 45,
   },
   leftLabelWithIcon: {
-    paddingLeft: 8,
+    paddingStart: 8,
   },
   input: {
     flex: 1,

@@ -1,0 +1,53 @@
+{
+  "common": {
+    "appName": "HomeLog",
+    "missingFields": "Missing fields",
+    "missingFieldsDesc": "Please fill in all fields.",
+    "invalidNumber": "Invalid number",
+    "invalidNumberDesc": "Please enter a valid Mauritanian phone number."
+  },
+  "auth": {
+    "login": {
+      "title": "Welcome back",
+      "subtitle": "Sign in to continue",
+      "phonePlaceholder": "XXXX XXXX",
+      "phoneLabel": "Phone number",
+      "passwordLabel": "Password",
+      "passwordPlaceholder": "Your password",
+      "signIn": "Sign in",
+      "noAccount": "Don't have an account?",
+      "createOne": "Create one",
+      "signInFailed": "Sign in failed",
+      "signInFailedDesc": "Incorrect phone number or password."
+    },
+    "register": {
+      "title": "Create account",
+      "subtitle": "Join HomeLog today",
+      "fullNameLabel": "Full name",
+      "fullNamePlaceholder": "John Doe",
+      "phonePlaceholder": "XXXX XXXX",
+      "phoneLabel": "Phone number",
+      "passwordLabel": "Password",
+      "passwordPlaceholder": "6–16 characters",
+      "confirmPasswordLabel": "Confirm password",
+      "confirmPasswordPlaceholder": "Repeat your password",
+      "passwordsMatch": "✓ Passwords match",
+      "passwordsMismatch": "Passwords do not match",
+      "weakPassword": "Weak password",
+      "weakPasswordDesc": "Password must be at least 6 characters.",
+      "iAm": "I am a",
+      "createAccount": "Create account",
+      "alreadyHaveAccount": "Already have an account?",
+      "signIn": "Sign in",
+      "registrationFailed": "Registration failed",
+      "phoneExists": "An account with this phone number already exists.",
+      "tenant": "Tenant",
+      "tenantDesc": "I rent a property",
+      "landlord": "Landlord",
+      "landlordDesc": "I own properties"
+    },
+    "validation": {
+      "phoneStart": "Number must start with 2, 3, or 4"
+    }
+  }
+}

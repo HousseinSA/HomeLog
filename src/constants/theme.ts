@@ -4,9 +4,8 @@
  * by extending the `dark` object without touching component files.
  */
 
-import '@/global.css';
-
 import { Platform } from 'react-native';
+import '@/global.css';
 
 // ---------------------------------------------------------------------------
 // Brand
@@ -58,7 +57,7 @@ export const Colors = {
     textDisabled: '#9CA3AF',
 
     // Surfaces
-    background: '#F9FAFB',
+    background: '#FAF9F7',
     surface: '#FFFFFF',
     backgroundElement: '#F3F4F6',
     backgroundSelected: '#E5E7EB',
@@ -97,30 +96,20 @@ export const Colors = {
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
-export const Fonts = Platform.select({
-  ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
-    sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
-    serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
-    rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
-    mono: 'ui-monospace',
-  },
-  default: {
-    sans: 'normal',
-    serif: 'serif',
-    rounded: 'normal',
-    mono: 'monospace',
-  },
-  web: {
-    sans: 'var(--font-display)',
-    serif: 'var(--font-serif)',
-    rounded: 'var(--font-rounded)',
-    mono: 'var(--font-mono)',
-  },
-});
+export const Fonts = {
+  regular: 'Inter_400Regular' as const,
+  medium: 'Inter_500Medium' as const,
+  semiBold: 'Inter_600SemiBold' as const,
+  bold: 'Inter_700Bold' as const,
+} as const;
+
+export const Radii = {
+  sm: 8,
+  md: 10,
+  lg: 14,
+  xl: 20,
+  full: 999,
+} as const;
 
 export const Spacing = {
   half: 2,

@@ -1,6 +1,6 @@
 import { Pressable, Text, StyleSheet, ActivityIndicator } from 'react-native';
 
-import { Colors } from '@/constants/theme';
+import { Colors, Fonts, Radii } from '@/constants/theme';
 
 interface ButtonProps {
   label: string;
@@ -33,7 +33,7 @@ export function Button({ label, onPress, variant = 'primary', loading, disabled 
 const styles = StyleSheet.create({
   base: {
     height: 48,
-    borderRadius: 10,
+    borderRadius: Radii.md,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 24,
@@ -47,7 +47,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 16,
-    fontWeight: '600',
+    fontFamily: Fonts.semiBold,
     color: '#fff',
   },
   labelOutline: {
